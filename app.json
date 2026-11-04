@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Nova Attire",
+    "slug": "nova-attire",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "novaattire",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F7F4ED",
+    "icon": "./assets/images/nova-attire-monogram.png",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.novaattire.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/nova-attire-monogram.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Nova Attire uses your location to set your exact pickup or delivery point on the map."
+        }
+      ]
+    ]
+  }
+}
