@@ -1,0 +1,17 @@
+{
+  "name": "nova-attire-backend",
+  "version": "1.0.0",
+  "private": true,
+  "main": "accounts.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=../ENV/backend.env accounts.cjs",
+    "admin:create": "node --env-file-if-exists=../ENV/backend.env --env-file-if-exists=../ENV/admin.env create-admin.cjs",
+    "test": "node --test tests/accounts.test.cjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

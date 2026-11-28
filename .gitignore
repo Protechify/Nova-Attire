@@ -4,3 +4,12 @@ dist/
 *.log
 .env
 .env.local
+.env.server
+.env.admin
+backend/database/data/
+backend/.local/
+backend/.cache/
+ENV/*.env
+.cache/
+.npm-cache/
+tmp/

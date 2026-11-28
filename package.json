@@ -1,31 +1,20 @@
 {
   "name": "nova-attire",
   "version": "1.0.0",
-  "main": "expo-router/entry",
   "private": true,
-  "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios"
+  "engines": {
+    "node": ">=24"
   },
-  "dependencies": {
-    "@expo-google-fonts/outfit": "^0.4.3",
-    "@expo/vector-icons": "^15.0.2",
-    "babel-preset-expo": "~58.0.0",
-    "expo": "~58.0.22",
-    "expo-constants": "~58.0.14",
-    "expo-font": "~58.0.11",
-    "expo-linking": "~58.0.15",
-    "expo-location": "~58.0.20",
-    "expo-router": "~58.0.29",
-    "expo-splash-screen": "~58.0.13",
-    "expo-status-bar": "~58.0.4",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "react-native": "0.88.1",
-    "react-native-safe-area-context": "~5.10.1",
-    "react-native-screens": "~4.30.1",
-    "react-native-webview": "14.0.1",
-    "zustand": "^5.0.16"
+  "scripts": {
+    "setup": "node backend/scripts/project.cjs setup",
+    "start": "npm --prefix frontend start --",
+    "android": "npm --prefix frontend run android",
+    "ios": "npm --prefix frontend run ios",
+    "api": "npm --prefix backend start",
+    "admin:create": "npm --prefix backend run admin:create",
+    "test": "node backend/scripts/project.cjs test",
+    "test:accounts": "npm --prefix backend test",
+    "test:workflow": "npm --prefix frontend run test:workflow",
+    "export:android": "npm --prefix frontend run export:android"
   }
 }

@@ -1,0 +1,47 @@
+﻿const fs = require('fs'); const vm = require('vm'); const assert = require('node:assert/strict'); const babel = require('@babel/core');
+const data = new Map();
+const storage = { getItem: async k => data.get(k) || null, setItem: async (k,v) => data.set(k,v), removeItem: async k => data.delete(k) };
+function load(file, extra = {}) {
+ const result = babel.transformSync(fs.readFileSync(file,'utf8'), { configFile: false, babelrc: false, plugins: ['@babel/plugin-transform-modules-commonjs', ['@babel/plugin-transform-react-jsx', { runtime:'automatic' }]] }).code;
+ const mod = { exports: {} };
+ vm.runInNewContext(result, { module:mod, exports:mod.exports, require: id => Object.hasOwn(extra,id) ? extra[id] : id === '@react-native-async-storage/async-storage' ? { __esModule:true, default:storage } : require(id), Date, console, setTimeout }, { filename:file });
+ return mod.exports;
+}
+(async () => {
+ const { useCustomerStore: customer } = load('store/customerStore.js');
+ const { useOrderStore: orders } = load('store/orderStore.js');
+ const { useBookingStore: bookings } = load('store/bookingStore.js');
+ await Promise.all([customer.persist.rehydrate(), orders.persist.rehydrate(), bookings.persist.rehydrate()]);
+ customer.getState().saveProfile({ name:'Test Customer', phone:'9876543210', address:'Kumbakonam', pincode:'612001' });
+ customer.getState().saveMeasurement('shirt', { unit:'in', values:{ chest:'40', shoulder:'17', sleeve:'24', length:'28' } });
+ customer.getState().saveMeasurement('pant', { unit:'cm', values:{ waist:'80', hip:'90', inseam:'75', length:'100' } });
+ assert.equal(customer.getState().measurements.shirt.values.chest,'40');
+ assert.equal(customer.getState().measurements.pant.unit,'cm');
+ const restored = load('store/customerStore.js').useCustomerStore; await restored.persist.rehydrate();
+ assert.equal(restored.getState().profile.name,'Test Customer');
+ assert.equal(restored.getState().measurements.shirt.values.chest,'40');
+ orders.getState().addOrder({ id:'order-1', type:'order' });
+ bookings.getState().addBooking({ id:'transport-1', type:'transport', orderId:'order-1', kind:'pickup' });
+ bookings.getState().addBooking({ id:'tailoring-1', type:'pickup' });
+ bookings.getState().cancelBooking('transport-1');
+ assert.equal(bookings.getState().bookings.find(b=>b.id==='transport-1').cancelled,true);
+ assert.equal(bookings.getState().bookings.find(b=>b.id==='tailoring-1').cancelled,undefined);
+ assert.equal(orders.getState().orders.length,1);
+ const restoredBookings = load('store/bookingStore.js').useBookingStore; await restoredBookings.persist.rehydrate();
+ assert.equal(restoredBookings.getState().bookings.find(b=>b.id==='transport-1').orderId,'order-1');
+ assert.equal(restoredBookings.getState().bookings.find(b=>b.id==='transport-1').cancelled,true);
+ const restoredOrders = load('store/orderStore.js').useOrderStore; await restoredOrders.persist.rehydrate();
+ assert.equal(restoredOrders.getState().orders[0].id,'order-1');
+ const measurement = load('data/measurementFields.js');
+ assert.equal(measurement.measurementKey('Blouse'),'blouse'); assert.equal(measurement.measurementKey('Pant for girls'),'pant'); assert.equal(measurement.measurementKey('Kurti'),'chudidhar');
+ const dict = load('constants/i18n/workflow.js').default;
+ assert.deepEqual(Object.keys(dict.en).sort(),Object.keys(dict.ta).sort());
+ const typography = load('constants/typography.js');
+ let language = 'en';
+ const { default:AppText } = load('components/ui/AppText.js', { 'react-native':{ Text:'Text',StyleSheet:{flatten:s=>s} }, '../../constants/typography':typography, '../../store/languageStore': {useLanguageStore: fn=>fn({language})} });
+ assert.equal(AppText.render({ style:{fontWeight:'700'} },null).props.style[1].fontFamily,typography.fonts.uiBold);
+ language='ta';
+ assert.equal(AppText.render({ style:{fontWeight:'600'} },null).props.style[1].fontFamily,typography.fonts.tamilSemi);
+ assert.equal(AppText.render({ style:{fontFamily:typography.fonts.display} },null).props.style[1].fontFamily,typography.fonts.tamil);
+ console.log('PASS: customer and measurement persistence, order persistence, linked transport cancellation, garment mapping, translation parity and English/Tamil typography.');
+})().catch(e=>{ console.error(e); process.exitCode=1; });
